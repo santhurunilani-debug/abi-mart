@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1f3a"><title>ABI MART | Online Shopping</title>
+<style>
+:root{--navy:#0b1f3a;--blue:#174b7e;--gold:#d6ad54;--green:#13845b;--line:#e5eaf0}
+*{box-sizing:border-box}body{margin:0;background:#f5f7fa;color:#172337;font-family:Arial,sans-serif}
+header{background:linear-gradient(120deg,var(--navy),var(--blue));color:white;padding:17px max(16px,calc((100% - 1100px)/2))}
+.top,.brand,.actions,.toolbar,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{justify-content:flex-start}.logo{background:var(--gold);color:var(--navy);font-weight:900;padding:14px;border-radius:12px}
+.brand h1{margin:0;letter-spacing:2px}.brand small{color:#dbeafe}
+.actions button,.add,.primary,.secondary{border:0;border-radius:9px;padding:11px 14px;font-weight:bold;cursor:pointer}
+.actions button{background:#ffffff18;color:white;border:1px solid #ffffff55}
+.hero{max-width:1100px;margin:22px auto;padding:28px;border-radius:18px;background:linear-gradient(110deg,#e8f1fb,#fff5dc);display:flex;justify-content:space-between;align-items:center}
+.hero h2{color:var(--navy);font-size:clamp(25px,4vw,38px);margin:0 0 8px}.hero p{line-height:1.5;color:#526174}.hero .icon{font-size:65px}
+main{max-width:1100px;margin:auto;padding:0 16px 55px}.toolbar{margin:22px 0}.toolbar h2{color:var(--navy)}
+input,textarea,select{width:100%;padding:11px;border:1px solid #d6dee8;border-radius:9px;font:inherit}
+.search{max-width:300px}.filters{display:flex;gap:9px;overflow:auto;padding:3px 0 12px;margin-bottom:8px}
+.filter{white-space:nowrap;border:1px solid #d6dee8;background:white;color:#174b7e;border-radius:30px;padding:10px 17px;font-weight:bold;cursor:pointer}
+.filter.active{background:var(--navy);color:white;border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:15px}
+.product{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.photo{height:160px;background:linear-gradient(135deg,#e8eef5,#fff5dc);display:grid;place-items:center;font-size:54px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover}.pbody{padding:13px;display:grid;gap:8px}
+.category{font-size:11px;color:#8b681f;font-weight:bold;text-transform:uppercase;letter-spacing:.5px}
+.pbody h3{margin:0;font-size:16px}.desc,.stock{color:#64748b;font-size:13px;line-height:1.4}
+.price{color:var(--green);font-size:18px;font-weight:800}.oldprice{font-size:13px;color:#8b929c;text-decoration:line-through;margin-right:6px}
+.offer{display:inline-block;background:#fff1e7;color:#b45309;border-radius:6px;padding:4px 8px;font-size:11px;font-weight:bold;width:max-content}
+.add{background:var(--navy);color:white;width:100%}.add:disabled{opacity:.4}
+footer{text-align:center;background:var(--navy);color:#dbeafe;padding:22px;font-size:13px}
+.modal{display:none;position:fixed;inset:0;background:#071426aa;z-index:5;align-items:center;justify-content:center;padding:12px}
+.modal.show{display:flex}.panel{background:white;border-radius:15px;padding:19px;width:min(650px,100%);max-height:92vh;overflow:auto}
+.panel h2{color:var(--navy);margin-top:0}.field{margin:12px 0}.field label{font-weight:bold;font-size:13px;display:block;margin-bottom:6px}
+.cartline{display:grid;grid-template-columns:1fr auto auto;gap:9px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.qty{display:flex;gap:7px;align-items:center}.qty button,.secondary{border:1px solid var(--line);background:#f8fafc;padding:7px 10px;border-radius:7px;cursor:pointer}
+.total{text-align:right;font-size:20px;font-weight:800;color:var(--green);margin:15px 0}
+.primary{width:100%;background:var(--green);color:white;padding:13px}.notice{background:#fff8e7;border:1px solid #f1dfb4;color:#775719;border-radius:9px;padding:10px;font-size:13px;line-height:1.45}
+.adminGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.adminItem{padding:10px 0;border-bottom:1px solid #eee}
+.status{font-size:13px;color:#64748b;margin:10px 0}.danger{color:#b91c1c}
+@media(max-width:520px){.hero{margin:13px;padding:20px}.hero .icon{font-size:45px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.photo{height:120px}.pbody{padding:9px}.pbody h3{font-size:14px}.price{font-size:16px}.add{font-size:13px;padding:9px}.search{max-width:none}.adminGrid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand"><div class="logo">ABI</div><div><h1>ABI MART</h1><small>Shop Smart. Shop Easy.</small></div></div>
+<div class="actions"><button onclick="openAdmin()">Admin</button><button onclick="openCart()">🛒 Cart (<span id="count">0</span>)</button></div></div></header>
+<section class="hero"><div><h2>Welcome to ABI MART</h2><p>Fancy items, electronics and everyday accessories.<br>Islandwide delivery across Sri Lanka.</p><b style="color:#8b681f">Prices in LKR · Easy WhatsApp ordering</b></div><div class="icon">🛍️</div></section>
+<main><div class="toolbar"><h2>Shop Products</h2><input id="search" class="search" placeholder="Search products..." oninput="render()"></div>
+<div class="filters" id="filters"></div><div class="status" id="loadStatus">Loading products…</div><div class="grid" id="products"></div></main>
+<footer>© <span id="year"></span> ABI MART · Islandwide delivery in Sri Lanka</footer>
+
+<div class="modal" id="cartModal"><div class="panel"><div class="row"><h2>Your Shopping Cart</h2><button class="secondary" onclick="closeModal('cartModal')">✕</button></div>
+<div id="items"></div><div class="total" id="total">Total: LKR 0</div>
+<div class="field"><label>Customer name</label><input id="customerName" placeholder="Your name"></div>
+<div class="field"><label>Contact number</label><input id="customerPhone" placeholder="07XXXXXXXX"></div>
+<div class="field"><label>Delivery address</label><textarea id="customerAddress" rows="2" placeholder="House, street, town, district"></textarea></div>
+<div class="field"><label>Payment method</label><select id="payment"><option>Cash on Delivery</option><option>Bank Transfer</option></select></div>
+<div class="notice">Your order will be saved to ABI MART and a WhatsApp message will open for confirmation. Delivery charges and bank transfer details will be confirmed by ABI MART.</div>
+<p><button class="primary" id="orderBtn" onclick="sendOrder()">Place Order via WhatsApp</button></p><div class="status" id="orderStatus"></div></div></div>
+
+<div class="modal" id="adminModal"><div class="panel"><div class="row"><h2>ABI MART Admin</h2><button class="secondary" onclick="closeModal('adminModal')">✕</button></div>
+<div class="notice">Admin access is protected by a Cloudflare Worker secret. Enter your admin key to manage the shared product catalogue.</div>
+<div class="field"><label>Admin key</label><input id="adminKey" type="password" placeholder="Enter admin key"></div>
+<div class="row"><button class="secondary" onclick="adminLogin()">Connect Admin</button><button class="secondary" onclick="adminLogout()">Log out</button></div>
+<div id="adminArea" hidden>
+<hr><h3 id="formHeading">Add Product</h3><input id="editId" type="hidden">
+<div class="field"><label>Product name</label><input id="pname" placeholder="Product name"></div>
+<div class="adminGrid"><div class="field"><label>Category</label><input id="pcategory" placeholder="Fashion"></div><div class="field"><label>Regular price (LKR)</label><input id="pprice" type="number" min="1"></div></div>
+<div class="adminGrid"><div class="field"><label>Offer price (LKR, optional)</label><input id="poffer" type="number" min="1"></div><div class="field"><label>Stock</label><input id="pstock" type="number" min="0"></div></div>
+<div class="field"><label>Description</label><textarea id="pdesc" rows="2"></textarea></div>
+<div class="field"><label>Product image URL</label><input id="pimage" type="url" placeholder="https://…"></div>
+<div class="field"><label>Or image emoji</label><input id="pemoji" placeholder="🛍️"></div>
+<div class="row"><button class="add" onclick="saveProduct()">Save Product</button><button class="secondary" onclick="resetForm()">Clear</button></div>
+<h3>Current products</h3><div id="adminList"></div>
+</div><div class="status" id="adminStatus"></div></div></div>
+
+<script>
+const WHATSAPP="94764899004";
+let products=[], cart={}, activeCategory="All", adminToken="";
+const money=n=>"LKR "+Number(n||0).toLocaleString("en-LK");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const salePrice=p=>Number(p.offer_price||p.price);
+async function api(path, options={}) {
+  const headers={"Content-Type":"application/json",...(options.headers||{})};
+  if(options.admin) headers.Authorization="Bearer "+adminToken;
+  const r=await fetch(path,{...options,headers});
+  const data=await r.json().catch(()=>({error:"Unexpected server response"}));
+  if(!r.ok) throw new Error(data.error||"Request failed");
+  return data;
+}
+async function loadProducts(){
+  const status=document.getElementById("loadStatus");
+  try{const data=await api("/api/products");products=data.products||[];status.textContent=products.length?`${products.length} products available`:"No products available yet.";
+  }catch(e){status.textContent="Unable to load products. Please refresh or contact ABI MART.";console.error(e)}
+  renderFilters();render();updateCart();
+}
+function renderFilters(){
+ const cats=["All",...new Set(products.map(p=>p.category).filter(Boolean))];
+ document.getElementById("filters").innerHTML=cats.map(c=>`<button class="filter ${activeCategory===c?"active":""}" onclick="setCategory('${esc(c).replace(/'/g,"&#39;")}')">${esc(c)}</button>`).join("");
+}
+function setCategory(c){activeCategory=c;renderFilters();render()}
+function render(){
+ const q=document.getElementById("search").value.toLowerCase();
+ const list=products.filter(p=>(activeCategory==="All"||p.category===activeCategory)&&(`${p.name} ${p.description||""} ${p.category||""}`).toLowerCase().includes(q));
+ document.getElementById("products").innerHTML=list.map(p=>{
+ const offer=Number(p.offer_price)>0&&Number(p.offer_price)<Number(p.price);
+ const image=p.image_url?`<img src="${esc(p.image_url)}" alt="${esc(p.name)}" loading="lazy" onerror="this.style.display='none';this.parentElement.textContent='${esc(p.emoji||"🛍️")}'">`:esc(p.emoji||"🛍️");
+ return `<article class="product"><div class="photo">${image}</div><div class="pbody"><div class="category">${esc(p.category||"General")}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.description||"")}</div><div class="price">${offer?`<span class="oldprice">${money(p.price)}</span>`:""}${money(salePrice(p))}</div>${offer?'<span class="offer">SPECIAL OFFER</span>':""}<div class="stock">${p.stock>0?"In stock: "+p.stock:"Out of stock"}</div><button class="add" ${p.stock<=0?"disabled":""} onclick="addToCart(${p.id})">Add to Cart</button></div></article>`;
+ }).join("")||"<p>No products found.</p>";
+}
+function addToCart(id){const p=products.find(x=>Number(x.id)===Number(id));if(p&&(cart[id]||0)<p.stock)cart[id]=(cart[id]||0)+1;updateCart()}
+function qty(id,d){const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;cart[id]=(cart[id]||0)+d;if(cart[id]<=0)delete cart[id];if(cart[id]>p.stock)cart[id]=p.stock;updateCart()}
+function updateCart(){
+ document.getElementById("count").textContent=Object.values(cart).reduce((a,b)=>a+b,0);
+ const chosen=products.filter(p=>cart[p.id]);
+ document.getElementById("items").innerHTML=chosen.length?chosen.map(p=>`<div class="cartline"><div><b>${esc(p.name)}</b><br><small>${money(salePrice(p))} each</small></div><div class="qty"><button onclick="qty(${p.id},-1)">−</button>${cart[p.id]}<button onclick="qty(${p.id},1)" ${cart[p.id]>=p.stock?"disabled":""}>+</button></div><b>${money(salePrice(p)*cart[p.id])}</b></div>`).join(""):"<p>Your cart is empty.</p>";
+ document.getElementById("total").textContent="Total: "+money(chosen.reduce((s,p)=>s+salePrice(p)*cart[p.id],0));
+}
+function openCart(){updateCart();document.getElementById("cartModal").classList.add("show")}
+function openAdmin(){document.getElementById("adminModal").classList.add("show");document.getElementById("adminKey").value="";document.getElementById("adminStatus").textContent="Enter your admin key and connect."}
+function closeModal(id){document.getElementById(id).classList.remove("show")}
+async function sendOrder(){
+ const chosen=products.filter(p=>cart[p.id]);if(!chosen.length){alert("Your cart is empty.");return}
+ const customer_name=document.getElementById("customerName").value.trim(),phone=document.getElementById("customerPhone").value.trim(),address=document.getElementById("customerAddress").value.trim(),payment_method=document.getElementById("payment").value;
+ if(!customer_name||!phone||!address){alert("Please enter name, contact number and delivery address.");return}
+ const btn=document.getElementById("orderBtn"),status=document.getElementById("orderStatus");btn.disabled=true;status.textContent="Saving your order…";
+ const items=chosen.map(p=>({product_id:p.id,quantity:cart[p.id]}));
+ try{
+  const result=await api("/api/orders",{method:"POST",body:JSON.stringify({customer_name,phone,address,payment_method,items})});
+  const total=chosen.reduce((s,p)=>s+salePrice(p)*cart[p.id],0);
+  const lines=chosen.map(p=>`${p.name} x ${cart[p.id]} = ${money(salePrice(p)*cart[p.id])}`).join("\n");
+  const message=`ABI MART - NEW ORDER #${result.order_id}\nCustomer: ${customer_name}\nPhone: ${phone}\nDelivery address: ${address}\nPayment: ${payment_method}\n\nItems:\n${lines}\n\nTotal: ${money(total)}\nPlease confirm availability and delivery charges.`;
+  cart={};updateCart();await loadProducts();status.textContent="Order saved. Opening WhatsApp…";
+  window.open("https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(message),"_blank");
+ }catch(e){status.textContent=e.message;alert("Order could not be saved: "+e.message)}
+ finally{btn.disabled=false}
+}
+async function adminLogin(){
+ adminToken=document.getElementById("adminKey").value.trim();if(!adminToken){document.getElementById("adminStatus").textContent="Enter the admin key.";return}
+ try{await api("/api/admin/products",{admin:true});document.getElementById("adminArea").hidden=false;document.getElementById("adminStatus").textContent="Admin connected.";adminRender()}
+ catch(e){adminToken="";document.getElementById("adminStatus").textContent="Admin connection failed: "+e.message}
+}
+function adminLogout(){adminToken="";document.getElementById("adminArea").hidden=true;document.getElementById("adminStatus").textContent="Logged out."}
+function resetForm(){["editId","pname","pcategory","pprice","poffer","pstock","pdesc","pimage","pemoji"].forEach(id=>document.getElementById(id).value="");document.getElementById("formHeading").textContent="Add Product"}
+async function saveProduct(){
+ const id=document.getElementById("editId").value;
+ const body={name:document.getElementById("pname").value.trim(),category:document.getElementById("pcategory").value.trim(),price:Number(document.getElementById("pprice").value),offer_price:document.getElementById("poffer").value?Number(document.getElementById("poffer").value):null,stock:Number(document.getElementById("pstock").value),description:document.getElementById("pdesc").value.trim(),image_url:document.getElementById("pimage").value.trim(),emoji:document.getElementById("pemoji").value.trim()};
+ if(!body.name||body.price<=0||body.stock<0){alert("Enter a product name, valid price and stock.");return}
+ try{await api(id?`/api/admin/products/${id}`:"/api/admin/products",{method:id?"PUT":"POST",body:JSON.stringify(body),admin:true});resetForm();await loadProducts();adminRender();document.getElementById("adminStatus").textContent="Product saved to shared database."}
+ catch(e){document.getElementById("adminStatus").textContent="Save failed: "+e.message}
+}
+function adminRender(){
+ document.getElementById("adminList").innerHTML=products.map(p=>`<div class="row adminItem"><span><b>${esc(p.name)}</b><br><small>${money(salePrice(p))} · Stock ${p.stock}</small></span><span><button class="secondary" onclick="editProduct(${p.id})">Edit</button> <button class="secondary danger" onclick="deleteProduct(${p.id})">Delete</button></span></div>`).join("")||"<p>No products yet.</p>";
+}
+function editProduct(id){const p=products.find(x=>Number(x.id)===Number(id));if(!p)return;document.getElementById("editId").value=p.id;document.getElementById("pname").value=p.name;document.getElementById("pcategory").value=p.category||"";document.getElementById("pprice").value=p.price;document.getElementById("poffer").value=p.offer_price||"";document.getElementById("pstock").value=p.stock;document.getElementById("pdesc").value=p.description||"";document.getElementById("pimage").value=p.image_url||"";document.getElementById("pemoji").value=p.emoji||"";document.getElementById("formHeading").textContent="Edit Product";window.scrollTo(0,0)}
+async function deleteProduct(id){if(!confirm("Delete this product from the shared catalogue?"))return;try{await api(`/api/admin/products/${id}`,{method:"DELETE",admin:true});delete cart[id];await loadProducts();adminRender()}catch(e){alert("Delete failed: "+e.message)}}
+document.getElementById("year").textContent=new Date().getFullYear();
+loadProducts();
+</script>
+</body></html>
