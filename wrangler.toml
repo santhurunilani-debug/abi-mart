@@ -1,0 +1,12 @@
+name = "abi-mart"
+main = "src/worker.js"
+compatibility_date = "2026-12-12"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "abi-mart-db"
+database_id = "YOUR_EXISTING_D1_DATABASE_ID"
